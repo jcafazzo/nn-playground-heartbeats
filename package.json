@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "nn-playground-heartbeats",
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "npm run build && node tests/verify.mjs",
+    "start": "python3 -m http.server 4173 --bind 127.0.0.1 --directory dist"
+  }
+}
