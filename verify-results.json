@@ -1,0 +1,134 @@
+{
+  "browser": "Chromium 161.0.8219.4",
+  "datasets": {
+    "digits": {
+      "train": 4000,
+      "test": 600,
+      "epochs": 1,
+      "before": {
+        "loss": 2.397110110913044,
+        "accuracy": 0.1
+      },
+      "after": {
+        "loss": 1.3731138228995319,
+        "accuracy": 0.6366666666666667
+      },
+      "displayed": {
+        "baseline": {
+          "loss": 2.4,
+          "accuracyPct": 10
+        },
+        "final": {
+          "loss": 1.37,
+          "accuracyPct": 63.7
+        }
+      },
+      "inspector": {
+        "Weighted sum": 0.54854,
+        "Bias": -0.00742,
+        "Total z": 0.54112,
+        "Activation": 0.63207,
+        "Error δ": -0.02669
+      },
+      "mouse": true,
+      "touch": true
+    },
+    "doodles": {
+      "train": 4000,
+      "test": 600,
+      "epochs": 1,
+      "before": {
+        "loss": 2.3993794040036676,
+        "accuracy": 0.1
+      },
+      "after": {
+        "loss": 1.9493114745250868,
+        "accuracy": 0.345
+      },
+      "displayed": {
+        "baseline": {
+          "loss": 2.4,
+          "accuracyPct": 10
+        },
+        "final": {
+          "loss": 1.95,
+          "accuracyPct": 34.5
+        }
+      },
+      "inspector": {
+        "Weighted sum": -1.06834,
+        "Bias": 0.03245,
+        "Total z": -1.0359,
+        "Activation": 0.26194,
+        "Error δ": -0.0169
+      },
+      "mouse": true,
+      "touch": true
+    },
+    "quick": {
+      "train": 3600,
+      "test": 600,
+      "epochs": 1,
+      "before": {
+        "loss": 1.9630876236914458,
+        "accuracy": 0.165
+      },
+      "after": {
+        "loss": 0.728616539256838,
+        "accuracy": 0.8316666666666667
+      },
+      "displayed": {
+        "baseline": {
+          "loss": 1.96,
+          "accuracyPct": 16.5
+        },
+        "final": {
+          "loss": 0.73,
+          "accuracyPct": 83.2
+        }
+      },
+      "inspector": {
+        "Weighted sum": -0.84073,
+        "Bias": -0.09958,
+        "Total z": -0.9403,
+        "Activation": 0.28084,
+        "Error δ": 0.01273
+      },
+      "mouse": true,
+      "touch": true
+    },
+    "heart": {
+      "train": 1800,
+      "test": 450,
+      "epochs": 1,
+      "before": {
+        "loss": 1.186855267422353,
+        "accuracy": 0.3333333333333333
+      },
+      "after": {
+        "loss": 0.07470472486712885,
+        "accuracy": 1
+      },
+      "displayed": {
+        "baseline": {
+          "loss": 1.19,
+          "accuracyPct": 33.3
+        },
+        "final": {
+          "loss": 0.07,
+          "accuracyPct": 100
+        }
+      },
+      "inspector": {
+        "Weighted sum": 0.15893,
+        "Bias": 0.00177,
+        "Total z": 0.1607,
+        "Activation": 0.54009,
+        "Error δ": -0.00135
+      },
+      "mouse": true,
+      "touch": true
+    }
+  },
+  "errors": []
+}
