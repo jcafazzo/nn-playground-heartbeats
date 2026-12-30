@@ -1,4 +1,5 @@
 """Rebuild small balanced public image subsets with Python 3 and curl."""
+import ast
 import gzip
 import random
 import struct
@@ -34,45 +35,35 @@ def idx(split, kind, magic):
     return data[offset:]
 
 
-def doodle(pixels):
-    # Horizontal shear about the middle row, with a small translation.
-    tilt = rng.choice([-1, 1]) * rng.uniform(.18, .38)
-    dx, dy = rng.randint(-2, 2), rng.randint(-2, 2)
-    out = bytearray(PIXELS)
-    for i, shade in enumerate(pixels):
-        y, x = divmod(i, 28)
-        x += round(tilt * (y - 14)) + dx
-        y += dy
-        if 0 <= x < 28 and 0 <= y < 28:
-            out[y*28+x] = shade
-    return out
 
-
-for split, size in [('train', 400), ('t10k', 60)]:
+for split, size in [('train', 1600), ('t10k', 150)]:
     images, labels = idx(split, 'images', 2051), idx(split, 'labels', 2049)
-    digits, doodles = [], []
+    digits = []
     for label in range(10):
-        indices = rng.sample([i for i, y in enumerate(labels) if y == label], 2*size)
-        for k, i in enumerate(indices):
-            pixels = images[i*PIXELS:(i+1)*PIXELS]
-            if k < size:
-                digits.append((label, pixels))
-            else:
-                doodles.append((label, doodle(pixels)))
-    suffix = '-train' if split == 'train' else '-test'
-    write('digits'+suffix, digits)
-    write('doodles'+suffix, doodles)
+        indices = rng.sample([i for i, y in enumerate(labels) if y == label], size)
+        digits.extend((label, images[i*PIXELS:(i+1)*PIXELS]) for i in indices)
+    write('digits-train' if split == 'train' else 'digits-test', digits)
 
+categories = ['apple', 'bicycle', 'cat', 'fish', 'house', 'lightning', 'star', 'sun', 'tree', 'umbrella']
 train, test = [], []
-for label, category in enumerate(['apple', 'bicycle', 'fish', 'house', 'star', 'umbrella']):
+seen = set()
+for label, category in enumerate(categories):
     url = f'https://storage.googleapis.com/quickdraw_dataset/full/numpy_bitmap/{category}.npy'
-    data = fetch(url, '--range', f'0-{1024+700*PIXELS}')
+    data = fetch(url, '--range', f'0-{1024+2000*PIXELS}')
     assert data.startswith(b'\x93NUMPY\x01')
     start = 10 + struct.unpack_from('<H', data, 8)[0]
-    assert b'|u1' in data[:start] and b'784' in data[:start]
-    assert len(data) >= start + 700*PIXELS
-    for i in range(700):
+    meta = ast.literal_eval(data[10:start].decode('ascii'))
+    assert meta['descr'] == '|u1' and not meta['fortran_order'] and meta['shape'][1] == PIXELS
+    assert len(data) >= start + 2000*PIXELS, (category, len(data))
+    sketches = []
+    for i in range(2000):
         j = start + i*PIXELS
-        (train if i < 600 else test).append((label, data[j:j+PIXELS]))
+        pixels = data[j:j+PIXELS]
+        if pixels not in seen and sum(pixels) > 25*255:
+            seen.add(pixels)
+            sketches.append((label, pixels))
+    sample = rng.sample(sketches, 1850)
+    train.extend(sample[:1700])
+    test.extend(sample[1700:])
 write('quick-train', train)
 write('quick-test', test)

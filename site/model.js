@@ -9,28 +9,34 @@ export const best = (scores) => scores.indexOf(Math.max(...scores))
 export const loss = (scores, label) => -Math.log(Math.max(1e-30, scores[label]))
 
 // Rows of W correspond to destination neurons. Reuse scratch space across examples.
-function dense(inputs, units, rng) {
-  const weights = new Float32Array(inputs * units)
-  const limit = Math.sqrt(6 / (inputs + units))
+function dense(inputs, units, rng, gain) {
+  const weights = new Float64Array(inputs * units)
+  const limit = gain * Math.sqrt(6 / (inputs + units))
   for (let i = 0; i < weights.length; i++) weights[i] = (2 * rng() - 1) * limit
   return {
     inputs,
     units,
     weights,
-    dw: new Float32Array(weights.length),
-    bias: new Float32Array(units),
-    db: new Float32Array(units),
-    z: new Float32Array(units),
-    a: new Float32Array(units),
-    delta: new Float32Array(units),
+    dw: new Float64Array(weights.length),
+    bias: new Float64Array(units),
+    db: new Float64Array(units),
+    z: new Float64Array(units),
+    a: new Float64Array(units),
+    delta: new Float64Array(units),
   }
 }
 
 export class Network {
-  constructor(classes, activation = 'Sigmoid', seed = 25) {
+  constructor(classes, activation = 'Sigmoid', seed = 25, inputs = 784) {
     this.rng = random(seed)
     this.activation = activation
-    this.layers = [dense(784, 16, this.rng), dense(16, 16, this.rng), dense(16, classes, this.rng)]
+    // Give the two sigmoid layers a wider initial range to offset their small slopes.
+    const gain = activation === 'Sigmoid' ? 2 : 1
+    this.layers = [
+      dense(inputs, 16, this.rng, gain),
+      dense(16, 16, this.rng, gain),
+      dense(16, classes, this.rng, gain),
+    ]
   }
 
   forward(input) {

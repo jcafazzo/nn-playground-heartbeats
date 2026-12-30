@@ -3,47 +3,60 @@ import { random, shuffle } from './model.js'
 const numbers = Array.from('0123456789')
 export const labels = {
   digits: numbers,
-  doodles: numbers,
-  quick: ['Apple', 'Bicycle', 'Fish', 'House', 'Star', 'Umbrella'],
+  quick: [
+    'Apple',
+    'Bicycle',
+    'Cat',
+    'Fish',
+    'House',
+    'Lightning',
+    'Star',
+    'Sun',
+    'Tree',
+    'Umbrella',
+  ],
   heart: ['Normal sinus beat', 'PVC', 'ST elevation'],
 }
 
-// A synthetic window with the expected R peak near 42% of its duration.
-// Render to the same grayscale grid as the drawings, retaining the fine trace.
+// One synthetic second. Rate modulates timing, never the class label.
 function beat(label, rng) {
   const jitter = (scale) => (rng() * 2 - 1) * scale
-  const shift = jitter(0.03),
-    stretch = 1 + jitter(0.1),
-    gain = 1 + jitter(0.13)
-  const phase = 6.28 * rng()
-  const waves =
-    label === 1
-      ? [
-          [0.23, 0.024, -0.27],
-          [0.3, 0.036, 0.91],
-          [0.38, 0.04, -0.57],
-          [0.62, 0.079, -0.34],
-        ]
-      : [
-          [0.215, 0.032, 0.14],
-          [0.38, 0.014, -0.16],
-          [0.42, 0.014, 1],
-          [0.46, 0.014, -0.25],
-          [0.7, 0.062, label === 2 ? 0.43 : 0.29],
-        ]
-  const terms = waves.map(([t, w, h]) => [
-    t + jitter(0.007),
-    w * (1 + jitter(0.12)),
-    h * (1 + jitter(0.1)),
-  ])
+  const rr = 60 / (78 + jitter(26))
+  const pvc = label === 1
+  const peak = 0.42 + jitter(0.055) - (pvc ? 0.08 + jitter(0.04) : 0)
+  const gain = 1 + jitter(0.28)
+  // Shared boundary between narrow and broad complexes (in seconds).
+  const width = pvc ? 0.15 + jitter(0.035) : 0.095 + jitter(0.022)
+  const tPeak = 0.29 * Math.sqrt(rr) + jitter(0.025)
+  const tHeight = 0.29 + jitter(0.115)
+  const st = label === 2 ? 0.23 + jitter(0.11) : jitter(0.05)
+  const waves = pvc
+    ? [
+        [-0.42 * width, 0.18 * width, -0.25 + jitter(0.13)],
+        [0, 0.23 * width, 0.94 + jitter(0.12)],
+        [0.45 * width, 0.23 * width, -0.55 + jitter(0.19)],
+        [tPeak, 0.07 + jitter(0.018), -tHeight],
+      ]
+    : [
+        [-0.19 * Math.sqrt(rr) + jitter(0.015), 0.03, 0.13 + jitter(0.06)],
+        [-0.34 * width, 0.13 * width, -0.16 + jitter(0.07)],
+        [0, 0.135 * width, 1 + jitter(0.11)],
+        [0.36 * width, 0.14 * width, -0.27 + jitter(0.1)],
+        [tPeak, 0.055 + jitter(0.014), tHeight],
+      ]
+  const phase = 2 * Math.PI * rng()
+  const drift = 0.06 + jitter(0.045)
+  const frequency = 0.6 + jitter(0.35)
+  // Approximate high-frequency muscle noise with bounded sample jitter.
+  const noise = 0.03 + jitter(0.022)
   const trace = new Float32Array(280)
   const pixels = new Float32Array(784)
   for (let i = 0; i < trace.length; i++) {
-    const t = (i / 279 - 0.42 - shift) / stretch + 0.42
-    let v = 0.035 * Math.sin(6 * t + phase) + jitter(0.018)
-    for (const [center, width, height] of terms)
-      v += height * Math.exp(-0.5 * ((t - center) / width) ** 2)
-    if (label === 2) v += (0.32 * (Math.tanh((t - 0.49) * 65) - Math.tanh((t - 0.7) * 23))) / 2
+    const t = i / 279 - peak
+    let v = drift * Math.sin(2 * Math.PI * frequency * t + phase) + jitter(noise)
+    for (const [center, spread, height] of waves)
+      v += height * Math.exp(-0.5 * ((t - center) / spread) ** 2)
+    if (!pvc) v += (st * (Math.tanh((t - 0.58 * width) * 80) - Math.tanh((t - tPeak) * 24))) / 2
     const y = (trace[i] = 16.5 - 11 * gain * v)
     const previous = trace[Math.max(0, i - 1)]
     const steps = Math.ceil(Math.abs(previous - y) * 3) + 1
@@ -60,21 +73,24 @@ function beat(label, rng) {
 
 export function decode(bytes) {
   if (bytes.length % 785) throw new Error('Incomplete image set')
-  return Array.from({ length: bytes.length / 785 }, (_, i) => ({
-    label: bytes[i * 785],
-    pixels: Float32Array.from(bytes.subarray(i * 785 + 1, (i + 1) * 785), (v) => v / 255),
-  }))
+  return Array.from({ length: bytes.length / 785 }, (_, i) => {
+    const start = i * 785
+    const pixels = new Float32Array(784)
+    for (let j = 0; j < pixels.length; j++) pixels[j] = bytes[start + 1 + j] / 255
+    return { label: bytes[start], pixels }
+  })
 }
 
 export async function load(id) {
   if (id === 'heart') {
-    const rng = random(707)
-    const make = (n) =>
-      shuffle(
+    const make = (n, seed) => {
+      const rng = random(seed)
+      return shuffle(
         Array.from({ length: n }, (_, i) => beat(i % 3, rng)),
         rng,
       )
-    return [make(1800), make(450)]
+    }
+    return [make(1800, 707), make(450, 708)]
   }
   return Promise.all(
     ['train', 'test'].map(async (split) => {
