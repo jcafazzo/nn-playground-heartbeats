@@ -84,7 +84,7 @@ export class Diagram {
           map.style.cursor = 'pointer'
         }
         if (l === 2) {
-          const row = tag('div', 'output' + (n < 10 ? ' named' : ''))
+          const row = tag('div', 'output' + (this.names[j].length > 1 ? ' named' : ''))
           const bar = tag('em', '')
           bar.append(tag('i', ''))
           row.append(tag('span', '', this.names[j]), bar, tag('span', ''))

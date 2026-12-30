@@ -13,17 +13,13 @@
       <h1><img src="mark.svg" width="30" height="30" alt="" />Neural Net Playground</h1>
       <nav class="segment" aria-label="Dataset">
         <button data-id="digits" aria-pressed="true">
-          <svg viewBox="0 0 20 20"><path d="M8 3 5 17M15 3l-3 14M4 7h13M3 13h13" /></svg>Digits
-        </button>
-        <button data-id="doodles">
-          <svg viewBox="0 0 20 20">
-            <path d="M2 13C7 0 14 0 10 7S2 20 8 15L16 6Q18 5 16 10T18 14" /></svg
-          >MNIST Doodles
+          <svg viewBox="0 0 20 20"><path d="M8 3 5 17M15 3l-3 14M4 7h13M3 13h13" /></svg>Digits ·
+          MNIST
         </button>
         <button data-id="quick">
           <svg viewBox="0 0 20 20">
             <path d="m2 18 1-5L14 2q1-1 3 1t1 3L7 17zM12 4l4 4M3 13l4 4" /></svg
-          >Quick, Draw!
+          >Doodles · Quick, Draw!
         </button>
         <button data-id="heart">
           <svg viewBox="0 0 20 20"><path d="M1 10h4l3-7 4 14 3-7h4" /></svg>Heartbeats
@@ -47,17 +43,27 @@
       </div>
     </header>
     <main>
+      <section id="health" hidden>
+        <b
+          ><svg viewBox="0 0 20 20"><path d="M1 10h4l3-7 4 14 3-7h4" /></svg>Synthetic, educational
+          - not a clinical tool</b
+        >
+        <span
+          >The net can learn a wider spike or a raised ST segment. Both sets come from one
+          simulator. A single beat can’t establish a rhythm. Clinical use needs independent
+          validation on representative data, regulatory review and clinician oversight.</span
+        >
+      </section>
       <section id="stage" aria-label="Interactive network">
         <div id="input">
           <div class="sample">
-            <div class="row">
-              <span id="label">Loading…</span
-              ><button id="next" title="Next test sample" aria-label="Next test sample">
-                <svg viewBox="0 0 20 20">
-                  <path
-                    d="M2 5h2q3 0 6 5t6 5h2m-3-3 3 3-3 3M2 15h2q2 0 4-3M12 7q2-2 4-2h2m-3-3 3 3-3 3"
-                  />
-                </svg>
+            <div class="row browse">
+              <span id="label">Loading…</span>
+              <button id="prev" title="Previous test example" aria-label="Previous test example">
+                <svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6" /></svg>
+              </button>
+              <button id="next" title="Next test example" aria-label="Next test example">
+                <svg viewBox="0 0 20 20"><path d="M8 4l6 6-6 6" /></svg>
               </button>
             </div>
             <canvas width="280" height="280" id="pad" aria-label="Sketch an input here"></canvas>
@@ -67,15 +73,11 @@
                 ><span id="drawLabel">Draw</span></button
               ><button id="clear">Clear</button>
             </div>
+            <div id="gallery" role="group" aria-label="Test examples"></div>
+            <label class="follow"><input id="follow" type="checkbox" checked /> Follow batch</label>
           </div>
-          <div id="reading">
-            <span id="source"></span>
-            <div class="mobile">
-              <small>Prediction</small><strong id="guess"></strong><span id="confidence"></span>
-            </div>
-            <div id="beats" hidden>
-              <button>Normal</button><button>PVC</button><button>ST elevation</button>
-            </div>
+          <div id="prediction">
+            <small>Prediction</small><b id="guess"></b><span id="confidence"></span>
           </div>
         </div>
         <div id="graph">
@@ -124,23 +126,15 @@
           </div>
         </div>
         <div id="plots"></div>
-        <article id="health" hidden>
-          <b>Synthetic, educational - not a clinical tool</b>
-          <p>
-            Try each beat, then sketch one from left to right. The net can learn a wider spike in a
-            PVC or a raised segment after the spike in ST elevation.
-          </p>
-          <p>
-            Both sets come from the same generator. One beat can’t establish a rhythm. Clinical use
-            requires validation on representative data, regulatory review and clinician oversight.
-          </p>
-        </article>
       </aside>
     </main>
     <footer>
       Inspired by
       <a href="https://benjdd.com/neural-nets"
         >Ben Dicken's Neural Net Playground (benjdd.com/neural-nets)</a
+      ><span id="mnistCredit">
+        · MNIST subset by Yann LeCun et al. ·
+        <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span
       ><span id="credit" hidden>
         ·
         <a href="https://github.com/googlecreativelab/quickdraw-dataset"

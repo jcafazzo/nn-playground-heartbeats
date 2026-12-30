@@ -2,6 +2,7 @@ import { Network, best, shuffle } from './model.js'
 import { load, labels } from './data.js'
 import { $, percent, Diagram, plot } from './visuals.js'
 
+const sessions = new Map()
 let dataset, names, train, test, model, diagram, sample, order
 let cursor,
   completed,
@@ -14,8 +15,7 @@ let cursor,
 let speed = 3,
   rate = 0.3,
   batchSize = 16
-const pad = $('pad'),
-  paper = pad.getContext('2d')
+const pad = $('pad')
 const ink = document.createElement('canvas')
 ink.width = ink.height = 280
 const pen = ink.getContext('2d', { willReadFrequently: true })
@@ -68,7 +68,8 @@ for (const title of ['Loss', 'Accuracy']) {
   )
 }
 
-function renderPad() {
+function renderPad(canvas, example) {
+  const paper = canvas.getContext('2d')
   const night = document.documentElement.classList.contains('dark')
   paper.fillStyle = night ? '#1a1a1c' : '#ffffff'
   paper.fillRect(0, 0, 280, 280)
@@ -85,16 +86,16 @@ function renderPad() {
       paper.stroke()
     }
   }
-  if (sample.trace) {
+  if (example.trace) {
     paper.strokeStyle = night ? '#6debd0' : '#006e60'
-    paper.lineWidth = 3
+    paper.lineWidth = canvas === pad ? 3 : 7
     paper.beginPath()
-    sample.trace.forEach((y, x) => paper.lineTo(x, y * 10))
+    example.trace.forEach((y, x) => paper.lineTo(x, y * 10))
     paper.stroke()
-  } else if (sample.label == null) {
+  } else if (example.label == null) {
     paper.drawImage(ink, 0, 0)
   } else {
-    for (const [i, value] of sample.pixels.entries()) {
+    for (const [i, value] of example.pixels.entries()) {
       if (!value) continue
       paper.globalAlpha = value
       paper.fillRect((i % 28) * 10, Math.floor(i / 28) * 10, 10, 10)
@@ -103,16 +104,50 @@ function renderPad() {
   }
 }
 
+// Cycle through classes so each page of beats always includes all three shapes.
+function examples(rows) {
+  const groups = names.map((_, i) => rows.filter((row) => row.label === i))
+  const sequence = {
+    digits: [4, 7, 2, 8, 0, 1, 3, 5, 6, 9],
+    quick: [6, 1, 2, 9, 0, 3, 4, 5, 7, 8],
+    heart: [0, 1, 2],
+  }[dataset]
+  return groups[0].flatMap((_, i) => sequence.map((label) => groups[label][i]))
+}
+
+function gallery() {
+  const size = dataset === 'heart' ? 3 : 4
+  const start = sampleIndex - (sampleIndex % size)
+  const buttons = test.slice(start, start + size).map((row, offset) => {
+    const button = document.createElement('button')
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 280
+    renderPad(canvas, row)
+    const label = names[row.label]
+    button.title = 'Show ' + label + ' test example'
+    button.setAttribute('aria-label', button.title)
+    button.dataset.index = start + offset
+    button.onclick = () => pick(start + offset)
+    button.append(canvas)
+    if (dataset === 'heart') button.append(['Normal', 'PVC', 'ST↑'][row.label])
+    return button
+  })
+  $('gallery').replaceChildren(...buttons)
+}
+
 function show() {
   if (!model) return
   const scores = model.forward(sample.pixels)
   if (sample.label != null) model.backward(sample.label)
+  for (const button of $('gallery').children)
+    button.setAttribute('aria-pressed', sample === test[button.dataset.index])
+  const source = sample === test[sampleIndex] ? 'Label' : 'Train'
   $('label').innerHTML =
-    sample.label == null ? 'Your sketch' : 'Label <b>' + names[sample.label] + '</b>'
+    sample.label == null ? 'Your sketch' : source + ' <b>' + names[sample.label] + '</b>'
   $('drawLabel').textContent = sample.label == null ? 'Sample' : 'Draw'
   $('guess').textContent = names[best(scores)]
   $('confidence').textContent = percent(Math.max(...scores))
-  renderPad()
+  renderPad(pad, sample)
   diagram.render(model, sample)
 }
 function stats(updatePlots = true) {
@@ -165,7 +200,7 @@ function advance(single = false) {
     totals.correct += batch.correct
     totals.n += batch.n
   }
-  sample = order[cursor - 1]
+  if ($('follow').checked) sample = order[cursor - 1]
   const atEnd = cursor === train.length
   const updatePlots = single || atEnd || totals.n >= train.length / 30
   if (updatePlots) record()
@@ -184,8 +219,23 @@ function run(mode) {
   advance()
 }
 
-async function choose(id) {
+async function choose(id, reset = false) {
   pause()
+  if (model) {
+    sessions.set(dataset, {
+      train,
+      test,
+      model,
+      order,
+      cursor,
+      completed,
+      history,
+      sampleIndex,
+      sample,
+      follow: $('follow').checked,
+      ink: sample.label == null ? pen.getImageData(0, 0, 280, 280) : null,
+    })
+  }
   const request = ++version
   model = null
   pointer = null
@@ -195,34 +245,43 @@ async function choose(id) {
   $('label').textContent = 'Loading…'
   for (const button of document.querySelectorAll('nav button'))
     button.setAttribute('aria-pressed', button.dataset.id === id)
-  for (const key of ['play', 'epoch', 'step', 'next', 'clear', 'draw']) $(key).disabled = true
-  $('health').hidden = $('beats').hidden = id !== 'heart'
+  $('input').inert = true
+  $('gallery').replaceChildren()
+  $('play').disabled = $('step').disabled = $('epoch').disabled = true
+  $('health').hidden = id !== 'heart'
   $('credit').hidden = id !== 'quick'
-  $('source').textContent = {
-    digits: 'MNIST · 28 × 28',
-    doodles: 'MNIST · tilted and shifted',
-    quick: 'Quick, Draw! · 6 categories',
-    heart: 'Synthetic, educational - not a clinical tool',
-  }[id]
+  $('mnistCredit').hidden = id !== 'digits'
   try {
-    const rows = await load(id)
+    const saved = sessions.get(id)
+    const rows = saved ? [saved.train, saved.test] : await load(id)
     if (request !== version) return
-    ;[train, test] = rows
-    model = new Network(names.length, $('activation').value)
-    order = shuffle(train.slice(), model.rng)
-    cursor = completed = 0
-    history = []
-    for (const tip of document.querySelectorAll('.plot output')) tip.hidden = true
+    train = rows[0]
+    test = saved ? saved.test : examples(rows[1])
     totals = { n: 0, sum: 0, correct: 0 }
-    sampleIndex = test.findIndex(
-      (s) => s.label === { digits: 4, doodles: 2, quick: 4, heart: 0 }[id],
-    )
-    sample = test[sampleIndex]
+    if (saved && !reset) {
+      ;({ model, order, cursor, completed, history, sampleIndex, sample } = saved)
+      $('activation').value = model.activation
+      $('follow').checked = saved.follow
+      if (saved.ink) {
+        pen.putImageData(saved.ink, 0, 0)
+        recolorInk()
+      }
+    } else {
+      model = new Network(names.length, $('activation').value)
+      order = shuffle(train.slice(), model.rng)
+      cursor = completed = sampleIndex = 0
+      history = []
+      sample = test[0]
+      $('follow').checked = true
+      record()
+    }
+    for (const tip of document.querySelectorAll('.plot output')) tip.hidden = true
+    gallery()
     diagram = new Diagram(names, show)
     $('weights').setAttribute('aria-pressed', true)
     $('signals').setAttribute('aria-pressed', false)
-    for (const key of ['play', 'epoch', 'step', 'next', 'clear', 'draw']) $(key).disabled = false
-    record()
+    $('input').inert = false
+    $('play').disabled = $('step').disabled = $('epoch').disabled = false
     refresh()
   } catch (error) {
     if (request === version) $('label').textContent = 'Load failed. Reset to retry.'
@@ -242,15 +301,21 @@ document.addEventListener('keydown', (event) => {
 })
 for (const button of document.querySelectorAll('nav button'))
   button.onclick = () => choose(button.dataset.id)
-$('reset').onclick = $('activation').onchange = () => choose(dataset)
+$('reset').onclick = $('activation').onchange = () => choose(dataset, true)
 $('theme').onclick = () => {
   const night = document.documentElement.classList.toggle('dark')
   $('theme').setAttribute('aria-pressed', night)
+  if (!model) return
+  gallery()
+  recolorInk()
+  refresh()
+}
+function recolorInk() {
+  const night = document.documentElement.classList.contains('dark')
   pen.globalCompositeOperation = 'source-in'
   pen.fillStyle = night ? 'white' : '#17171a'
   pen.fillRect(0, 0, 280, 280)
   pen.globalCompositeOperation = 'source-over'
-  refresh()
 }
 for (const button of [$('weights'), $('signals')])
   button.onclick = () => {
@@ -263,26 +328,31 @@ for (const button of [$('weights'), $('signals')])
 $('play').onclick = () => run('continuous')
 $('epoch').onclick = () => run('epoch')
 $('step').onclick = () => advance(true)
-function pick(label) {
+function pick(index) {
   if (!model) return
   pause()
-  do {
-    sampleIndex = (sampleIndex + 1) % test.length
-  } while (label != null && test[sampleIndex].label !== label)
+  $('follow').checked = false
+  sampleIndex = (index + test.length) % test.length
   sample = test[sampleIndex]
+  if (!$('gallery').querySelector('[data-index="' + sampleIndex + '"]')) gallery()
   show()
 }
-$('next').onclick = () => pick()
-Array.from($('beats').children).forEach((button, i) => (button.onclick = () => pick(i)))
+$('prev').onclick = () => pick(sampleIndex - 1)
+$('next').onclick = () => pick(sampleIndex + 1)
+$('follow').onchange = () => {
+  sample = $('follow').checked && cursor ? order[cursor - 1] : test[sampleIndex]
+  show()
+}
 
 function clear() {
   pause()
+  $('follow').checked = false
   pen.clearRect(0, 0, 280, 280)
   sample = { pixels: new Float32Array(784), label: null }
   show()
 }
 $('clear').onclick = clear
-$('draw').onclick = () => (sample.label == null ? pick() : clear)
+$('draw').onclick = () => (sample.label == null ? pick(sampleIndex) : clear())
 function point(event) {
   const box = pad.getBoundingClientRect()
   return [

@@ -164,9 +164,9 @@ main {
   height: 100%;
 }
 #input {
-  width: 22%;
+  width: min(22%, 305px);
   position: absolute;
-  top: 48%;
+  top: 50%;
   left: 2.5%;
   transform: translateY(-50%);
   z-index: 1;
@@ -186,7 +186,6 @@ main {
   cursor: crosshair;
 }
 #label,
-#source,
 .hint,
 .key,
 .heading,
@@ -197,8 +196,8 @@ small {
 #label b {
   color: var(--ink);
 }
-#next {
-  padding: 8px;
+.browse button {
+  padding: 7px;
   background: transparent;
 }
 .tools {
@@ -210,26 +209,54 @@ small {
   font-size: 13px;
   padding: 6px 3px;
 }
-#source {
-  display: block;
-  font-size: 12px;
-  text-align: center;
-  padding: 4px 0;
-  background: var(--paper);
-  border-radius: 6px;
+.browse {
+  min-height: 42px;
 }
-#beats {
+#label {
+  margin-right: auto;
+}
+#gallery {
   display: flex;
-  gap: 3px;
-  flex-wrap: wrap;
-  justify-content: center;
+  gap: 5px;
+  margin: 9px 0;
+}
+#gallery button {
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--line);
   background: var(--paper);
+  padding: 3px;
+  font-size: 11px;
 }
-#beats button {
-  padding: 6px;
+#gallery button:hover,
+#gallery button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+#gallery canvas {
+  width: 100%;
+  border-radius: 5px;
+}
+#health:not([hidden]) ~ #stage #gallery canvas {
+  aspect-ratio: 1.7;
+}
+.follow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 5px 0;
 }
-.mobile {
+.follow input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+#prediction {
   display: none;
 }
 #options {
@@ -410,8 +437,7 @@ aside {
   flex: none;
 }
 #settings,
-#metrics > div,
-article {
+#metrics > div {
   background: var(--shade);
   border-radius: 12px;
   padding: 0 12px;
@@ -494,17 +520,32 @@ strong {
   height: clamp(112px, 15vh, 160px);
   display: block;
 }
-article {
-  padding: 12px 14px;
-  margin-top: 12px;
+#health {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  gap: 18px;
+  padding: 11px 16px;
+  border-radius: 12px;
   font-size: 13px;
 }
-article b {
-  color: var(--ink);
+#health b {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: color-mix(in srgb, var(--accent) 65%, var(--ink));
+  white-space: nowrap;
 }
-article p {
-  margin: 6px 0 0;
-  color: var(--muted);
+#health svg {
+  flex: none;
+  stroke-width: 2.2;
+}
+@media (min-width: 961px) {
+  #health:not([hidden]) ~ #stage {
+    min-height: max(650px, calc(100dvh - 174px));
+  }
 }
 footer {
   font-size: 12px;
@@ -541,6 +582,15 @@ a {
     gap: 9px;
   }
 }
+@media (min-width: 671px) and (max-width: 1150px) {
+  .browse {
+    min-height: 54px;
+  }
+  #gallery button {
+    font-size: 10px;
+    padding: 1px;
+  }
+}
 @media (max-width: 960px) {
   header {
     flex-wrap: wrap;
@@ -563,8 +613,11 @@ a {
   .plot {
     margin: 0 0 8px;
   }
-  article {
-    grid-column: 1/-1;
+  #health {
+    display: block;
+  }
+  #health b {
+    margin-bottom: 4px;
   }
   #stage {
     min-height: 700px;
@@ -622,35 +675,54 @@ a {
     background: var(--paper);
     border-radius: 14px;
     display: grid;
-    grid-template-columns: 52% minmax(0, 1fr);
-    align-items: center;
-    gap: 14px;
-    padding: 3px 13px 6px;
+    padding: 12px 12px 0;
   }
-  #reading {
+  .sample {
     display: grid;
-    gap: 10px;
+    grid-template-columns: min(52%, 235px) minmax(0, 1fr);
+    gap: 4px 12px;
+    align-items: center;
   }
-  #source {
-    text-align: left;
+  #pad {
+    grid-column: 1;
+    grid-row: 1 / 5;
+  }
+  .tools,
+  #gallery {
+    margin: 0;
+  }
+  #gallery {
+    gap: 4px;
+  }
+  #gallery button {
+    padding: 2px;
+    min-height: 36px;
+  }
+  .browse {
+    min-height: 48px;
+  }
+  .browse button {
+    padding: 8px 5px;
+  }
+  #prediction {
+    display: flex;
+    gap: 9px;
+    justify-content: center;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    margin-top: 10px;
+    padding: 9px 0;
+    font-size: 14px;
+  }
+  #prediction b {
+    color: color-mix(in srgb, var(--accent) 65%, var(--ink));
+  }
+  #health {
     font-size: 12px;
+    padding: 9px 12px;
   }
-  #beats {
-    justify-content: start;
-  }
-  #beats button {
-    padding: 7px;
-  }
-  .mobile {
-    display: block;
-  }
-  .mobile strong {
-    font-size: 19px;
-    line-height: 1.1;
-    margin: 5px 0;
-  }
-  #confidence {
-    font-size: 17px;
+  #health b {
+    white-space: normal;
   }
   #transport {
     order: 1;
@@ -698,10 +770,7 @@ a {
   #plots {
     order: 6;
   }
-  article {
-    order: 7;
-    margin: 0;
-  }
+
   .plot {
     margin: 7px 0;
   }
@@ -716,6 +785,13 @@ a {
   }
   nav.segment button {
     font-size: 11px;
+  }
+  .sample {
+    gap: 4px 8px;
+    grid-template-columns: 48% minmax(0, 1fr);
+  }
+  #gallery button {
+    font-size: 10px;
   }
   .key {
     font-size: 10px;
