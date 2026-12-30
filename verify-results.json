@@ -1,134 +1,169 @@
 {
+  "gradients": {
+    "Sigmoid": {
+      "checks": 387,
+      "maxError": 7.543482852256922e-11
+    },
+    "Tanh": {
+      "checks": 387,
+      "maxError": 4.82140577462431e-11
+    }
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844,
+    "hasTouch": true
+  },
   "browser": "Chromium 161.0.8219.4",
   "datasets": {
     "digits": {
-      "train": 4000,
-      "test": 600,
+      "train": 16000,
+      "test": 1500,
       "epochs": 1,
       "before": {
-        "loss": 2.397110110913044,
-        "accuracy": 0.1
+        "loss": 2.5692924222648226,
+        "accuracy": 0.096
       },
       "after": {
-        "loss": 1.3731138228995319,
-        "accuracy": 0.6366666666666667
+        "loss": 0.3791313231859105,
+        "accuracy": 0.8953333333333333
       },
       "displayed": {
         "baseline": {
-          "loss": 2.4,
-          "accuracyPct": 10
+          "loss": 2.57,
+          "accuracyPct": 9.6
+        },
+        "step": {
+          "loss": 2.53,
+          "accuracyPct": 10.7
         },
         "final": {
-          "loss": 1.37,
-          "accuracyPct": 63.7
-        }
-      },
-      "inspector": {
-        "Weighted sum": 0.54854,
-        "Bias": -0.00742,
-        "Total z": 0.54112,
-        "Activation": 0.63207,
-        "Error δ": -0.02669
-      },
-      "mouse": true,
-      "touch": true
-    },
-    "doodles": {
-      "train": 4000,
-      "test": 600,
-      "epochs": 1,
-      "before": {
-        "loss": 2.3993794040036676,
-        "accuracy": 0.1
-      },
-      "after": {
-        "loss": 1.9493114745250868,
-        "accuracy": 0.345
-      },
-      "displayed": {
-        "baseline": {
-          "loss": 2.4,
-          "accuracyPct": 10
+          "loss": 0.38,
+          "accuracyPct": 89.5
         },
-        "final": {
-          "loss": 1.95,
-          "accuracyPct": 34.5
+        "mobileFinal": {
+          "loss": 0.38,
+          "accuracyPct": 89.5
         }
       },
+      "restored": true,
       "inspector": {
-        "Weighted sum": -1.06834,
-        "Bias": 0.03245,
-        "Total z": -1.0359,
-        "Activation": 0.26194,
-        "Error δ": -0.0169
+        "Weighted sum": -3.34135,
+        "Bias": 0.07389,
+        "Total z": -3.26746,
+        "Activation": 0.0367,
+        "Error δ": -0.01082
       },
-      "mouse": true,
-      "touch": true
+      "mouse": {
+        "predicted": "2",
+        "confidence": "91.6%",
+        "strokeVisible": true
+      },
+      "touch": {
+        "predicted": "2",
+        "confidence": "91.6%",
+        "strokeVisible": true
+      }
     },
     "quick": {
-      "train": 3600,
-      "test": 600,
+      "train": 17000,
+      "test": 1500,
       "epochs": 1,
       "before": {
-        "loss": 1.9630876236914458,
-        "accuracy": 0.165
+        "loss": 2.5713630457822894,
+        "accuracy": 0.066
       },
       "after": {
-        "loss": 0.728616539256838,
-        "accuracy": 0.8316666666666667
+        "loss": 0.7701680565967116,
+        "accuracy": 0.7626666666666667
       },
       "displayed": {
         "baseline": {
-          "loss": 1.96,
-          "accuracyPct": 16.5
+          "loss": 2.57,
+          "accuracyPct": 6.6
+        },
+        "step": {
+          "loss": 2.5,
+          "accuracyPct": 9.9
         },
         "final": {
-          "loss": 0.73,
-          "accuracyPct": 83.2
+          "loss": 0.77,
+          "accuracyPct": 76.3
+        },
+        "mobileFinal": {
+          "loss": 0.77,
+          "accuracyPct": 76.3
         }
       },
+      "restored": true,
       "inspector": {
-        "Weighted sum": -0.84073,
-        "Bias": -0.09958,
-        "Total z": -0.9403,
-        "Activation": 0.28084,
-        "Error δ": 0.01273
+        "Weighted sum": 1.2746,
+        "Bias": 0.07711,
+        "Total z": 1.35171,
+        "Activation": 0.79441,
+        "Error δ": -0.11144
       },
-      "mouse": true,
-      "touch": true
+      "mouse": {
+        "predicted": "Star",
+        "confidence": "76%",
+        "strokeVisible": true
+      },
+      "touch": {
+        "predicted": "Star",
+        "confidence": "76%",
+        "strokeVisible": true
+      }
     },
     "heart": {
       "train": 1800,
       "test": 450,
       "epochs": 1,
       "before": {
-        "loss": 1.186855267422353,
+        "loss": 1.2906105901173808,
         "accuracy": 0.3333333333333333
       },
       "after": {
-        "loss": 0.07470472486712885,
-        "accuracy": 1
+        "loss": 0.18755308778472912,
+        "accuracy": 0.9533333333333334
       },
       "displayed": {
         "baseline": {
-          "loss": 1.19,
+          "loss": 1.29,
           "accuracyPct": 33.3
         },
+        "step": {
+          "loss": 1.07,
+          "accuracyPct": 44.9
+        },
         "final": {
-          "loss": 0.07,
-          "accuracyPct": 100
+          "loss": 0.19,
+          "accuracyPct": 95.3
+        },
+        "mobileFinal": {
+          "loss": 0.19,
+          "accuracyPct": 95.3
         }
       },
+      "restored": true,
       "inspector": {
-        "Weighted sum": 0.15893,
-        "Bias": 0.00177,
-        "Total z": 0.1607,
-        "Activation": 0.54009,
-        "Error δ": -0.00135
+        "Weighted sum": -0.25224,
+        "Bias": 0.024,
+        "Total z": -0.22825,
+        "Activation": 0.44318,
+        "Error δ": 0.02159
       },
-      "mouse": true,
-      "touch": true
+      "mouse": {
+        "predicted": "Normal sinus beat",
+        "confidence": "90%",
+        "strokeVisible": true
+      },
+      "touch": {
+        "predicted": "Normal sinus beat",
+        "confidence": "90%",
+        "strokeVisible": true
+      }
     }
   },
-  "errors": []
+  "errors": [],
+  "distBytes": 7859386
 }
